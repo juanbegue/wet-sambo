@@ -59,6 +59,12 @@ p{margin:0}
 @keyframes enfoca{from{opacity:.35;filter:blur(3px)}to{opacity:1;filter:none}}.hread.in{animation:enfoca 280ms var(--spring) both}
 @media (prefers-reduced-motion:reduce){.hread.in{animation:none}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.atmo::after{display:none}}
+/* lluvia suave que cae despacio detrás de todo; se apaga con "reducir movimiento" y en las capturas de prueba */
+.atmo::before{content:"";position:absolute;inset:-40% 0 0;opacity:0;pointer-events:none;background-image:repeating-linear-gradient(100deg,transparent 0 22px,rgba(190,220,255,.35) 22px 23px,transparent 23px 47px),repeating-linear-gradient(100deg,transparent 0 31px,rgba(190,220,255,.25) 31px 32px,transparent 32px 71px);background-size:90px 180px,130px 240px}
+.atmo[data-c="lluvia"]::before,.atmo[data-c="aviso"]::before{opacity:.16;animation:cae 1.6s linear infinite}
+@keyframes cae{from{background-position:0 0,0 0}to{background-position:-16px 180px,-22px 240px}}
+@media (prefers-reduced-motion:reduce){.atmo::before{animation:none!important;opacity:0!important}}
+html.cap .atmo::before{display:none}
 .atmo[data-c="aviso"]{background:linear-gradient(180deg,color-mix(in srgb,var(--warn) 6%,transparent),transparent 220px),var(--sky-rain)}
 /* scroll edge effect: un velo suave arriba, solo con scroll; no es una barra */
 .edge{position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 20px);z-index:5;pointer-events:none;background:linear-gradient(var(--bg),transparent);opacity:0;transition:opacity var(--d-fast)}
