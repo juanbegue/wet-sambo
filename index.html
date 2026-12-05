@@ -83,6 +83,11 @@ html.scrolled .edge{opacity:1}
 .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pc,var(--head2));flex:none}
 .status.k0{--pc:var(--ok)}.status.k1,.status.k2{--pc:var(--r2)}.status.k3{--pc:var(--warn)}.status.k4,.status.k5{--pc:var(--crit)}.status.past{--pc:var(--head2)}
 .subt{font:var(--t-foot);color:var(--head2);margin:0}
+.sdice{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px)}
+.sd-t{margin:0 0 8px;font:600 1rem/1.35 var(--f);color:var(--label)}
+.sd-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sd-c{font:600 .8rem/1 var(--f);padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.2);color:var(--label)}
+.sd-c.ok::before{content:"● ";color:#34c759}.sd-c.dd::before{content:"● ";color:#ff9f0a}.sd-c.mo::before{content:"● ";color:#8e8e93}
 #stale{color:var(--label2)}#stale a{color:var(--tint)}
 .stale{align-self:flex-start;display:flex;align-items:center;gap:6px;margin-top:calc(-1 * var(--s2));font:var(--t-callout);font-weight:600;color:var(--warn)}
 .stale svg{width:16px;height:16px;flex:none}
@@ -353,6 +358,7 @@ details>summary::-webkit-details-marker{display:none}
     <h1 class="hoy" id="hoyl"></h1>
     <p class="status live" id="hpill"></p>
     <p class="subt" id="subt"></p>
+    <div class="sdice live" id="sdice" hidden><p class="sd-t" id="sd-t"></p><div class="sd-r"><span class="sd-c" id="sd-c"></span><button class="linkbtn" id="sd-s" type="button">Compartir</button></div></div>
   </header>
 
   <div class="stale" id="stale" hidden></div>
@@ -1315,7 +1321,17 @@ window.__lluvia={risk:(a,b)=>risk(Z(),a,b),band:()=>ensBand(Z()),T,NT};
 const NOTIDE=['quito','playas'],MAREA_RIO=['gye','sur','samborondon','celeste','duran'],MAREA_ESTERO=['norte','norte_o','costa'];
 const tideOn=()=>!NOTIDE.includes(S.zona);
 const tideNote=()=>MAREA_RIO.includes(S.zona)?'':MAREA_ESTERO.includes(S.zona)?'Marea del río Guayas en el Malecón; en el estero Salado puede variar':'Marea del río Guayas en el Malecón; en tu zona puede variar';
-function render(){TH=tideOn()?TH0:TH0.map(()=>null);readColors();const out=outOfRange();document.querySelectorAll('.live').forEach(e=>{e.hidden=out;});head();if(out)return;summary();hours();if($('sh-conf').open)fillConf();if($('sh-tide').open)fillTide();map();}
+function sambo(){const el=$('sdice');if(!el)return;const {mode}=win();if(outOfRange()||mode!=='hoy'){el.hidden=true;return;}
+  const z=Z(),zn=z.corto||z.name,v=GYEZ.includes(S.zona)?rtVer(rtDe(S.zona),S.zona==='gye'):null;let c,k;
+  if(v&&!v.ciudad&&v.cerca&&v.cerca.length&&!v.mixto&&v.estado){c='Seguro: estación a '+kmS(v.ancla[0].km)+' km, hace '+Math.max(0,v.ancla[0].age)+' min';k='ok';}
+  else if(v&&v.mixto){c='Dudoso: las estaciones cercanas no coinciden';k='dd';}
+  else if(v&&v.ciudad&&v.estado){c='Seguro: '+v.frescas+' estaciones de la ciudad';k='ok';}
+  else{c='Solo modelo: sin estación cerca de tu zona';k='mo';}
+  const h=($('hpill').textContent||'').trim(),t=rtLine()||h||'Sin datos ahora';
+  $('sd-t').textContent=t;$('sd-c').textContent=c;$('sd-c').className='sd-c '+k;el.hidden=false;}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='sd-s'){const t=$('sd-t').textContent+' · '+$('sd-c').textContent,u='https://juanbegue.github.io/wet-sambo/';
+  if(navigator.share)navigator.share({title:'Wet Sambo',text:t,url:u}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(t+' '+u);e.target.textContent='Copiado';setTimeout(()=>{e.target.textContent='Compartir';},1800);}}});
+function render(){TH=tideOn()?TH0:TH0.map(()=>null);readColors();const out=outOfRange();document.querySelectorAll('.live').forEach(e=>{e.hidden=out;});head();if(out)return;summary();sambo();hours();if($('sh-conf').open)fillConf();if($('sh-tide').open)fillTide();map();}
 // el dock se contrae al bajar y vuelve al subir o al tocarlo
 let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,dk=$('dock');document.documentElement.classList.toggle('scrolled',y>4);if(y>80&&y>lastY+4)dk.classList.add('min');else if(y<lastY-4||y<=80)dk.classList.remove('min');lastY=y;},{passive:true});
 $('minibtn').onclick=()=>$('dock').classList.remove('min');
