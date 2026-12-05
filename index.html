@@ -1332,8 +1332,8 @@ function sambo(){const el=$('sdice');if(!el)return;const {mode}=win();if(outOfRa
   else if(v&&v.ciudad&&v.estado){c='Seguro · '+v.frescas+' estaciones';k='ok';}
   else{c='Solo modelo · sin estación cerca';k='mo';}
   const h=($('hpill').textContent||'').trim(),t=rtLine()||h||'Sin datos ahora';
-  $('sd-t').textContent=t;$('subt').classList.add('off');document.body.classList.add('sdon');$('sd-c').textContent=c;$('sd-c').className='sd-c '+k;el.hidden=false;}
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='sd-s'){const t=$('sd-t').textContent+' · '+$('sd-c').textContent,u='https://juanbegue.github.io/wet-sambo/';
+  $('sd-t').textContent=t;{const ok=CAL&&CAL.con>=5?' · Pronóstico: llovió en '+(CAL.con-CAL.con_seco)+' de '+CAL.con+' días con lluvia dada':'';$('sd-c').title=ok.slice(3);$('sd-c').dataset.m=ok;}$('subt').classList.add('off');document.body.classList.add('sdon');$('sd-c').textContent=c;$('sd-c').className='sd-c '+k;el.hidden=false;}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='sd-s'){const t=$('sd-t').textContent+' · '+$('sd-c').textContent+($('sd-c').dataset.m||''),u='https://juanbegue.github.io/wet-sambo/';
   if(navigator.share)navigator.share({title:'Wet Sambo',text:t,url:u}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(t+' '+u);e.target.textContent='Copiado';setTimeout(()=>{e.target.textContent='Compartir';},1800);}}});
 function render(){TH=tideOn()?TH0:TH0.map(()=>null);readColors();const out=outOfRange();document.querySelectorAll('.live').forEach(e=>{e.hidden=out;});head();if(out)return;summary();sambo();hours();if($('sh-conf').open)fillConf();if($('sh-tide').open)fillTide();map();}
 // el dock se contrae al bajar y vuelve al subir o al tocarlo
